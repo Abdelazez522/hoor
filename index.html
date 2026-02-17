@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<title>💖 قصتنا 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Amiri:wght@400;700&family=Reem+Kufi:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* متغيرات الألوان - جو معتم ورومانسي */
+:root {
+  --primary: #d43b6b;
+  --primary-light: #f28ba8;
+  --primary-dark: #9e2b4f;
+  --secondary: #402535;
+  --accent: #b45f7a;
+  --bg-dark-main: #1a0f14;
+  --bg-card: #2d1a22;
+  --text-light: #ffd9e6;
+  --text-soft: #f2b6c9;
+  --text-muted: #b38b99;
+  --gold-soft: #dbb68c;
+  --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 20px rgba(212, 59, 107, 0.3);
+  --gradient-card: linear-gradient(165deg, #2d1a22, #221218);
+  --gradient-accent: linear-gradient(135deg, #d43b6b, #b45f7a);
+  --border-glow: 1px solid rgba(242, 139, 168, 0.2);
+}
+
+/* الوضع النهاري - لو عايزه تشوفيه */
+body.light-mode {
+  --primary: #e83a6b;
+  --primary-light: #ff9ebb;
+  --primary-dark: #b81e4a;
+  --secondary: #ffe2ec;
+  --accent: #ff85a8;
+  --bg-dark-main: #fef6f9;
+  --bg-card: #ffffff;
+  --text-light: #9b2b4b;
+  --text-soft: #d45e84;
+  --text-muted: #b18a97;
+  --gold-soft: #dba57a;
+  --shadow-soft: 0 10px 30px rgba(232, 58, 107, 0.15);
+  --shadow-glow: 0 0 20px rgba(232, 58, 107, 0.2);
+  --gradient-card: linear-gradient(165deg, #ffffff, #fff5f9);
+  --border-glow: 1px solid rgba(232, 58, 107, 0.1);
+}
+
+/* عام */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Cairo', sans-serif;
+  overflow: hidden;
+  background: var(--bg-dark-main);
+  color: var(--text-light);
+  transition: background 0.4s, color 0.3s;
+  height: 100vh;
+  width: 100vw;
+  position: fixed;
+}
+
+/* جو معتم - خلفية متحركة خفيفة */
+.ambient-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 30% 50%, #2d1a22 0%, #0f080b 100%);
+  z-index: -2;
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(0, 0, 0, 0.02) 0px,
+    rgba(0, 0, 0, 0.02) 2px,
+    transparent 2px,
+    transparent 8px
+  );
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* عناصر متحركة خفيفة (قليلة عشان الأداء) */
+.floating-particle {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.1;
+  color: var(--primary-light);
+  animation: floatSlow 15s linear infinite;
+  z-index: 0;
+}
+
+@keyframes floatSlow {
+  0% { transform: translateY(100vh) rotate(0deg); }
+  100% { transform: translateY(-200px) rotate(360deg); }
+}
+
+/* زر التبديل بين الوضعين */
+.theme-btn {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  background: var(--bg-card);
+  border: var(--border-glow);
+  border-radius: 40px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-soft);
+  box-shadow: var(--shadow-soft);
+  transition: all 0.3s;
+  z-index: 1000;
+  backdrop-filter: blur(5px);
+  border: 1px solid var(--primary-light);
+  opacity: 0.9;
+}
+
+.theme-btn:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+/* صفحة الاستقبال */
+.intro {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-dark-main);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: var(--text-light);
+  z-index: 999;
+  transition: 0.5s;
+  padding: 20px;
+  text-align: center;
+  background: radial-gradient(circle at center, #2d1a22 0%, #130b0e 100%);
+}
+
+.intro h1 {
+  font-size: clamp(22px, 6vw, 32px);
+  margin-bottom: 20px;
+  font-weight: 600;
+  color: var(--primary-light);
+}
+
+.intro p {
+  font-size: clamp(14px, 4vw, 18px);
+  margin-bottom: 30px;
+  max-width: 500px;
+  color: var(--text-soft);
+  line-height: 1.6;
+}
+
+.intro button {
+  padding: 12px 35px;
+  border: none;
+  border-radius: 50px;
+  font-size: clamp(14px, 4vw, 18px);
+  cursor: pointer;
+  background: var(--gradient-accent);
+  color: white;
+  font-weight: 600;
+  transition: 0.3s;
+  box-shadow: var(--shadow-glow);
+  border: 1px solid var(--primary-light);
+}
+
+.intro button:active {
+  transform: scale(0.98);
+}
+
+/* السلايدر الرئيسي */
+.container {
+  display: flex;
+  flex-direction: row-reverse;
+  height: 100vh;
+  width: 100vw;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  z-index: 10;
+}
+
+.page {
+  width: 100vw;
+  height: 100vh;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+  position: relative;
+}
+
+/* بطاقة الشعر - جو معتم */
+.poem-card {
+  width: min(600px, 92%);
+  padding: clamp(20px, 5vh, 30px);
+  border-radius: 40px;
+  background: var(--gradient-card);
+  box-shadow: var(--shadow-soft), inset 0 0 30px rgba(212, 59, 107, 0.1);
+  border: var(--border-glow);
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 15px;
+  backdrop-filter: blur(2px);
+}
+
+/* توهج خفيف */
+.poem-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 40px;
+  box-shadow: inset 0 0 30px rgba(212, 59, 107, 0.2);
+  pointer-events: none;
+}
+
+/* زخرفة علوية صغيرة */
+.poem-decoration {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: clamp(18px, 4vw, 24px);
+  color: var(--primary-light);
+  opacity: 0.7;
+}
+
+/* النص الشعري - خط أصغر */
+.poem-text {
+  font-family: 'Amiri', serif;
+  font-size: clamp(16px, 4vw, 20px);
+  line-height: clamp(28px, 6vw, 38px);
+  text-align: center;
+  color: var(--text-light);
+  margin-bottom: 15px;
+  font-weight: 500;
+  white-space: pre-line;
+  word-break: break-word;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+}
+
+/* التاريخ */
+.poem-date {
+  font-family: 'Reem Kufi', sans-serif;
+  font-size: clamp(12px, 3vw, 14px);
+  color: var(--text-muted);
+  border-top: 1px dashed var(--primary-light);
+  padding-top: 12px;
+  margin-top: 5px;
+  opacity: 0.7;
+  letter-spacing: 1px;
+}
+
+/* أزرار التنقل - أكبر للمس */
+.nav-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 5px;
+  width: 100%;
+}
+
+.nav-btn {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 40px;
+  background: var(--gradient-accent);
+  color: white;
+  font-size: clamp(14px, 3.5vw, 16px);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 600;
+  box-shadow: var(--shadow-soft);
+  min-width: 90px;
+  border: 1px solid var(--primary-light);
+  opacity: 0.95;
+}
+
+.nav-btn:active {
+  transform: scale(0.96);
+  opacity: 1;
+}
+
+/* مؤشر الصفحات - أصغر ومتناسب */
+.indicator {
+  position: fixed;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  z-index: 100;
+  background: rgba(26, 15, 20, 0.6);
+  padding: 8px 18px;
+  border-radius: 40px;
+  backdrop-filter: blur(5px);
+  border: var(--border-glow);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dot.active {
+  background: var(--primary-light);
+  transform: scale(1.3);
+  box-shadow: 0 0 10px var(--primary-light);
+}
+
+/* عدسة مكبرة - أصغر */
+.magnifier {
+  position: fixed;
+  bottom: 70px;
+  right: 15px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--gradient-accent);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: all 0.2s;
+  z-index: 100;
+  border: 1px solid var(--primary-light);
+  opacity: 0.9;
+}
+
+.magnifier:active {
+  transform: scale(0.94);
+}
+
+/* تحسينات للأداء على الهاتف */
+@media (max-width: 768px) {
+  .poem-card {
+    width: 94%;
+    padding: 18px 12px;
+    border-radius: 30px;
+  }
+  
+  .poem-text {
+    font-size: 16px;
+    line-height: 30px;
+  }
+  
+  .nav-buttons {
+    gap: 8px;
+  }
+  
+  .nav-btn {
+    padding: 10px 18px;
+    min-width: 75px;
+    font-size: 13px;
+  }
+  
+  .indicator {
+    gap: 10px;
+    padding: 6px 15px;
+    bottom: 10px;
+  }
+  
+  .dot {
+    width: 7px;
+    height: 7px;
+  }
+  
+  .magnifier {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+    bottom: 65px;
+    right: 12px;
+  }
+  
+  .theme-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+}
+
+/* للشاشات الصغيرة جداً */
+@media (max-width: 360px) {
+  .poem-text {
+    font-size: 15px;
+    line-height: 28px;
+  }
+  
+  .nav-btn {
+    padding: 8px 12px;
+    min-width: 65px;
+    font-size: 12px;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- جو معتم -->
+<div class="ambient-bg"></div>
+<div class="overlay"></div>
+
+<!-- جزيئات متحركة (قليلة عشان الأداء) -->
+<div class="floating-particle" style="top: 10%; left: 5%;">❤️</div>
+<div class="floating-particle" style="top: 30%; right: 10%;">✨</div>
+<div class="floating-particle" style="bottom: 20%; left: 15%;">❤️</div>
+
+<!-- زر التبديل -->
+<div class="theme-btn" onclick="toggleLightMode()" id="themeToggle">☀️ وضع نهاري</div>
+
+<!-- استقبال -->
+<div class="intro" id="intro">
+<h1>الى من سكن الفؤاد</h1>
+<p>can we start?</p>
+<button onclick="startSite()">open</button>
+</div>
+
+<!-- عدسة مكبرة -->
+<div class="magnifier" onclick="toggleTextSize()">🔍</div>
+
+<!-- السلايدر -->
+<div class="container" id="slider">
+
+<!-- الصفحة 1 - رسالة -->
+<div class="page">
+<div class="poem-card">
+<div class="poem-decoration"> 💌 </div>
+<div class="poem-text" id="poem1">
+مش حابب اطيل الكلام كتير 
+هذه مجرد كلمات منزوعه مني
+</div>
+<div class="poem-date"> ----------</div>
+</div>
+<div class="nav-buttons">
+<button class="nav-btn" onclick="next()"> التالي</button>
+</div>
+</div>
+
+<!-- الصفحة 2 - بداية الحكاية -->
+<div class="page">
+<div class="poem-card">
+<div class="poem-decoration">🌹  </div>
+<div class="poem-text">
+في بداية معرفتي بيك ظنيتك فتاه عادية
+فتاة لطيفه هادئة وجميلة تتحدث بلطف
+كنتي لطيفه لدرجة اني فكرت بكيف سيكون لو كنتي صديقتي وفعلت
+</div>
+<div class="poem-date"> البداية</div>
+</div>
+<div class="nav-buttons">
+<button class="nav-btn" onclick="prev()"> السابق</button>
+<button class="nav-btn" onclick="next()"> التالي</button>
+</div>
+</div>
+
+<!-- الصفحة 3 -->
+<div class="page">
+<div class="poem-card">
+<div class="poem-decoration"> 💗 </div>
+<div class="poem-text">
+    بكتب لك هذا كله وانا مدرك انه ربما شي خطأ
+     لكن نعتبرها فضفة بشكل راقي شوي  مفيش ضرر منها
+</div>
+<div class="poem-date"> القلب </div>
+</div>
+<div class="nav-buttons">
+<button class="nav-btn" onclick="prev()"> السابق</button>
+<button class="nav-btn" onclick="next()"> التالي</button>
+</div>
+</div>
+
+<!-- الصفحة 4 -->
+<div class="page">
+<div class="poem-card">
+<div class="poem-decoration">-----</div>
+<div class="poem-text">
+    بعد فترة من حديثي المطول معك
+ أول ما خطر ببالي كان كيف للطيفة مثلها أن تحدثني
+بجديه لا ترين كيف كنتي..
+كنتي ككرساتلة تشكلت من حبة ثلج
+</div>
+<div class="poem-date"> أيام لا تنسى </div>
+</div>
+<div class="nav-buttons">
+<button class="nav-btn" onclick="prev()"> السابق</button>
+<button class="nav-btn" onclick="next()"> التالي</button>
+</div>
+</div>
+
+<!-- الصفحة 5 -->
+<div class="page">
+<div class="poem-card">
+<div class="poem-decoration">----</div>
+<div class="poem-text">
+    بعدها وحاليا أدركت كم كنت أحمق 
+    وأن وراء الضحك يكمن الألم
+ألمك الذي لم ولن تحكيه لي 
+ومازلت احاول ان أسعدك.. حتى لو على حساب ذاتي
+</div>
+<div class="poem-date"> خواطر</div>
+</div>
+<div class="nav-buttons">
+<button class="nav-btn" onclick="prev()"> السابق</button>
+<button class="nav-btn" onclick="next()"> التالي</button>
+</div>
+</div>
+
+<!-- الصفحة 6 -->
+<div class="page">
+<div class="poem-card">
+<div class="poem-decoration">-------</div>
+<div class="poem-text">
+أتمنى حقا في يوم من الأيام ان نلتقي
+ وان نحتسي كوب من الشاي الأحمر أو الاخضر 
+وفي النهاية اراقبك من بعيد وانت تكملين حياتك
+</div>
+<div class="poem-date"> من وحي الخيال </div>
+</div>
+<div class="nav-buttons">
+<button class="nav-btn" onclick="prev()"> السابق</button>
+<button class="nav-btn" onclick="next()"> التالي</button>
+</div>
+</div>
+
+<!-- الصفحة 7 -->
+<div class="page">
+<div class="poem-card">
+<div class="poem-decoration">----</div>
+<div class="poem-text">
+    قد تريني أبالغ في الاهتمام او تفهميه بشكل خاطئ
+لكن ما هو سوى شعور اردت ان اوضحه لك
+أنه لا بدل لليل أن ينجلي..
+لابد للشمس أن تنقشع..
+</div>
+<div class="poem-date"> </div>
+</div>
+<div class="nav-buttons">
+<button class="nav-btn" onclick="prev()"> السابق</button>
+<button class="nav-btn" onclick="next()"> التالي</button>
+</div>
+</div>
+
+<!-- الصفحة 8 - الخاتمة -->
+<div class="page">
+<div class="poem-card">
+<div class="poem-decoration">الخاتمة</div>
+<div class="poem-text">
+    وفي النهاية أحب أن اقول لك
+شكرا لك على كل الوقت الممتع معك
+أتمنى أن تتحسن حالتك دوما ويعود أهلك ليعضهما 
+وتعيشين سعيدة لا تفارق وجهك البسمة
+من قلب صديقك الصدوق عبدالعزيز.
+</div>
+<div class="poem-date"> إلى الأبد </div>
+</div>
+<div class="nav-buttons">
+<button class="nav-btn" onclick="prev()"> السابق</button>
+<button class="nav-btn" onclick="go(0)">🏠 من الأول</button>
+</div>
+</div>
+
+</div> <!-- نهاية container -->
+
+<!-- مؤشر الصفحات (8 نقاط) -->
+<div class="indicator">
+<div class="dot active" onclick="go(0)"></div>
+<div class="dot" onclick="go(1)"></div>
+<div class="dot" onclick="go(2)"></div>
+<div class="dot" onclick="go(3)"></div>
+<div class="dot" onclick="go(4)"></div>
+<div class="dot" onclick="go(5)"></div>
+<div class="dot" onclick="go(6)"></div>
+<div class="dot" onclick="go(7)"></div>
+</div>
+
+<script>
+// تحسينات الأداء - تقليل العمليات الثقيلة
+let textSizeNormal = true;
+
+function toggleTextSize() {
+  const texts = document.querySelectorAll('.poem-text');
+  textSizeNormal = !textSizeNormal;
+  texts.forEach(el => {
+    el.style.fontSize = textSizeNormal ? 'clamp(16px, 4vw, 20px)' : 'clamp(18px, 5vw, 24px)';
+    el.style.lineHeight = textSizeNormal ? 'clamp(28px, 6vw, 38px)' : 'clamp(34px, 7vw, 46px)';
+  });
+}
+
+// خلفية متحركة خفيفة (قليلة جداً)
+function initParticles() {
+  // مش هنضيف جزيئات جديدة، اللي موجودين كفاية
+}
+initParticles();
+
+// السلايدر
+let current = 0;
+const slider = document.getElementById("slider");
+const dots = document.querySelectorAll(".dot");
+const totalPages = slider.children.length; // 8 صفحات
+
+function update() {
+  slider.style.transform = `translateX(-${current * 100}vw)`;
+  dots.forEach((d, i) => d.classList.toggle("active", i === current));
+  
+  // قلوب قليلة عند التنقل
+  for (let i = 0; i < 3; i++) {
+    setTimeout(() => {
+      const h = document.createElement("div");
+      h.innerHTML = "❤️";
+      h.style.position = "fixed";
+      h.style.left = Math.random() * 100 + "%";
+      h.style.top = "50%";
+      h.style.fontSize = (20 + Math.random() * 20) + "px";
+      h.style.color = "var(--primary-light)";
+      h.style.zIndex = "9999";
+      h.style.pointerEvents = "none";
+      h.style.animation = "floatSlow 1.5s forwards";
+      h.style.opacity = "0.3";
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 1500);
+    }, i * 100);
+  }
+}
+
+function next() {
+  if (current < totalPages - 1) {
+    current++;
+  }
+  update();
+}
+
+function prev() {
+  if (current > 0) current--;
+  update();
+}
+
+function go(i) {
+  current = i;
+  update();
+}
+
+// بدء الموقع
+function startSite() {
+  document.getElementById("intro").style.opacity = "0";
+  setTimeout(() => document.getElementById("intro").style.display = "none", 300);
+}
+
+// الوضع النهاري (العكس دلوقتي)
+let isLightMode = false;
+const themeToggle = document.getElementById('themeToggle');
+
+function toggleLightMode() {
+  isLightMode = !isLightMode;
+  document.body.classList.toggle('light-mode');
+  themeToggle.innerHTML = isLightMode ? '🌙 وضع ليلي' : '☀️ وضع نهاري';
+}
+
+// التحكم بالسحب (محسن للهاتف)
+let startX = 0;
+document.addEventListener("touchstart", (e) => startX = e.touches[0].clientX, { passive: true });
+document.addEventListener("touchend", (e) => {
+  const endX = e.changedTouches[0].clientX;
+  if (endX < startX - 30) next();
+  if (endX > startX + 30) prev();
+}, { passive: true });
+
+document.addEventListener("mousedown", (e) => startX = e.clientX);
+document.addEventListener("mouseup", (e) => {
+  if (e.clientX < startX - 30) next();
+  if (e.clientX > startX + 30) prev();
+});
+
+// اختصارات لوحة المفاتيح
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") next();
+  if (e.key === "ArrowLeft") prev();
+  if (e.key === "Home") go(0);
+  if (e.key === "End") go(totalPages - 1);
+  if (e.key === "n" || e.key === "N") toggleLightMode();
+  if (e.key === "+" || e.key === "=") toggleTextSize();
+});
+
+// منع القوائم المنبثقة على الهاتف
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// تهيئة أولية
+update();
+</script>
+</body>
+</html>
